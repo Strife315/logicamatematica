@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retos de Programación y Algoritmos</title>
+  <!-- Tailwind CSS para estilos modernos y responsivos -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Transiciones suaves entre pestañas */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Ocultar flechas predeterminadas excesivas en móviles manteniendo usabilidad */
+    input[type="number"]::-webkit-inner-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Encabezado Principal -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-full">
+          Playground Interactivo
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-1 tracking-tight">
+          5 Retos de Lógica y Algoritmos
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-400">
+        Ejecución directa en el navegador con JavaScript puro
+      </p>
+    </div>
+
+    <!-- Barra de Navegación por Pestañas -->
+    <nav class="max-w-5xl mx-auto px-4 sm:px-6 overflow-x-auto" aria-label="Navegación de ejercicios">
+      <div class="flex space-x-2 pb-3 pt-1 min-w-max">
+        <button onclick="switchTab('pokemon')" id="tab-btn-pokemon"
+          class="tab-btn active px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/25">
+          1. Daño Pokémon
+        </button>
+        <button onclick="switchTab('lotr')" id="tab-btn-lotr"
+          class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white">
+          2. Tierra Media
+        </button>
+        <button onclick="switchTab('zelda')" id="tab-btn-zelda"
+          class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white">
+          3. Fechas Zelda
+        </button>
+        <button onclick="switchTab('binario')" id="tab-btn-binario"
+          class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white">
+          4. Binario a Decimal
+        </button>
+        <button onclick="switchTab('quicksort')" id="tab-btn-quicksort"
+          class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white">
+          5. Quick Sort
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- 1. CALCULADORA DE DAÑO POKÉMON                                      -->
+    <!-- =================================================================== -->
+    <section id="panel-pokemon" class="tab-panel active">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-800">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">1. Calculadora de Daño Pokémon</h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Fórmula: <code class="font-mono text-indigo-300 bg-slate-800 px-1.5 py-0.5 rounded">daño = 50 * (ataque / defensa) * efectividad</code>
+            </p>
+          </div>
+          <span class="text-xs font-mono bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 self-start">
+            Tipos: Agua · Fuego · Planta · Eléctrico
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <!-- Controles de Entrada -->
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="poke-atacante" class="block text-sm font-medium text-slate-300 mb-1.5">Tipo Atacante</label>
+                <select id="poke-atacante" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Fuego" selected>Fuego</option>
+                  <option value="Agua">Agua</option>
+                  <option value="Planta">Planta</option>
+                  <option value="Eléctrico">Eléctrico</option>
+                </select>
+              </div>
+              <div>
+                <label for="poke-defensor" class="block text-sm font-medium text-slate-300 mb-1.5">Tipo Defensor</label>
+                <select id="poke-defensor" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Planta" selected>Planta</option>
+                  <option value="Agua">Agua</option>
+                  <option value="Fuego">Fuego</option>
+                  <option value="Eléctrico">Eléctrico</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="poke-ataque" class="block text-sm font-medium text-slate-300 mb-1.5">Ataque (1 - 100)</label>
+                <input type="number" id="poke-ataque" min="1" max="100" value="80"
+                  class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="poke-defensa" class="block text-sm font-medium text-slate-300 mb-1.5">Defensa (1 - 100)</label>
+                <input type="number" id="poke-defensa" min="1" max="100" value="40"
+                  class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <button onclick="ejecutarPokemon()"
+              class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl transition shadow-lg shadow-indigo-600/20">
+              Calcular Daño del Ataque
+            </button>
+          </div>
+
+          <!-- Panel de Resultado -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Resultado del combate</span>
+              <div id="poke-resultado" class="mt-3">
+                <!-- Se rellena dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Mini Tabla de Referencia -->
+            <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-slate-400 space-y-1">
+              <p class="font-semibold text-slate-300 mb-1">Tabla de ventajas (x2):</p>
+              <p>• <span class="text-sky-400">Agua</span> &rarr; Fuego | <span class="text-orange-400">Fuego</span> &rarr; Planta</p>
+              <p>• <span class="text-emerald-400">Planta</span> &rarr; Agua | <span class="text-amber-400">Eléctrico</span> &rarr; Agua</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. BATALLA DE LA TIERRA MEDIA                                       -->
+    <!-- =================================================================== -->
+    <section id="panel-lotr" class="tab-panel">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-800">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">2. Batalla de la Tierra Media</h2>
+            <p class="text-sm text-slate-400 mt-1">Configura el número de integrantes de cada raza y calcula qué bando vence.</p>
+          </div>
+          <!-- Presets rápidos -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="presetBatalla(1, 1)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
+              1 Peloso vs 1 Orco
+            </button>
+            <button onclick="presetBatalla(2, 1)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
+              2 Pelosos vs 1 Orco
+            </button>
+            <button onclick="presetBatalla(3, 1)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
+              3 Pelosos vs 1 Orco
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <!-- Ejército del Bien -->
+          <div class="bg-emerald-950/20 border border-emerald-800/40 rounded-2xl p-5">
+            <h3 class="text-base font-bold text-emerald-400 flex items-center justify-between mb-4">
+              <span>Ejército del Bien</span>
+              <span class="text-xs font-normal text-emerald-300/70">Razas Bondadosas</span>
+            </h3>
+            <div id="lotr-bien-inputs" class="space-y-3"></div>
+          </div>
+
+          <!-- Ejército del Mal -->
+          <div class="bg-rose-950/20 border border-rose-800/40 rounded-2xl p-5">
+            <h3 class="text-base font-bold text-rose-400 flex items-center justify-between mb-4">
+              <span>Ejército del Mal</span>
+              <span class="text-xs font-normal text-rose-300/70">Leales a Sauron</span>
+            </h3>
+            <div id="lotr-mal-inputs" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <button onclick="ejecutarBatalla()"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-3 px-5 rounded-xl transition shadow-lg shadow-indigo-600/20">
+            Iniciar Batalla
+          </button>
+          <button onclick="limpiarBatalla()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-3 px-5 rounded-xl border border-slate-700 transition">
+            Reiniciar a 0
+          </button>
+        </div>
+
+        <!-- Resultado Batalla -->
+        <div id="lotr-resultado" class="mt-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+          <!-- Dinámico -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. TIEMPO ENTRE JUEGOS DE THE LEGEND OF ZELDA                       -->
+    <!-- =================================================================== -->
+    <section id="panel-zelda" class="tab-panel">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+        <div class="pb-5 border-b border-slate-800">
+          <h2 class="text-xl sm:text-2xl font-bold text-white">3. Tiempo entre juegos de The Legend of Zelda</h2>
+          <p class="text-sm text-slate-400 mt-1">Selecciona dos entregas de la saga para calcular los años y días transcurridos entre sus lanzamientos.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <div>
+            <label for="zelda-juego-1" class="block text-sm font-medium text-slate-300 mb-1.5">Primer Juego</label>
+            <select id="zelda-juego-1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label for="zelda-juego-2" class="block text-sm font-medium text-slate-300 mb-1.5">Segundo Juego</label>
+            <select id="zelda-juego-2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <button onclick="ejecutarZelda()"
+          class="mt-6 w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-3 px-6 rounded-xl transition shadow-lg shadow-indigo-600/20">
+          Calcular Diferencia de Tiempo
+        </button>
+
+        <div id="zelda-resultado" class="mt-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+          <!-- Dinámico -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. CONVERSOR BINARIO A DECIMAL (MANUAL)                             -->
+    <!-- =================================================================== -->
+    <section id="panel-binario" class="tab-panel">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+        <div class="pb-5 border-b border-slate-800">
+          <h2 class="text-xl sm:text-2xl font-bold text-white">4. Conversor Binario a Decimal (Manual)</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Calculado bit por bit de derecha a izquierda mediante potencias de 2 (<code class="font-mono text-indigo-300">2^i</code>), sin usar <code class="font-mono text-slate-300">parseInt(bin, 2)</code>.
+          </p>
+        </div>
+
+        <div class="mt-6 space-y-4">
+          <div>
+            <label for="binario-input" class="block text-sm font-medium text-slate-300 mb-1.5">Número Binario (solo 0 y 1)</label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" id="binario-input" value="10010110" placeholder="Ej: 10101100"
+                oninput="ejecutarBinario()"
+                class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button onclick="ejecutarBinario()"
+                class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 px-6 rounded-xl transition shadow-lg shadow-indigo-600/20">
+                Convertir
+              </button>
+            </div>
+          </div>
+
+          <!-- Ejemplos rápidos -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-400">Probar con:</span>
+            <button onclick="setBinario('1010')" class="font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700">1010</button>
+            <button onclick="setBinario('11111111')" class="font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700">11111111</button>
+            <button onclick="setBinario('10010110')" class="font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700">10010110</button>
+            <button onclick="setBinario('10000000000')" class="font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700">10000000000</button>
+          </div>
+
+          <!-- Resultado y desglose -->
+          <div id="binario-resultado" class="mt-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+            <!-- Dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. ALGORITMO QUICK SORT (PARTICIÓN DE LOMUTO)                       -->
+    <!-- =================================================================== -->
+    <section id="panel-quicksort" class="tab-panel">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+        <div class="pb-5 border-b border-slate-800">
+          <h2 class="text-xl sm:text-2xl font-bold text-white">5. Algoritmo Quick Sort (C.A.R. Hoare)</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Implementación <span class="text-indigo-300 font-medium">in-place</span> mediante partición de Lomuto con traza paso a paso de pivotes e intercambios.
+          </p>
+        </div>
+
+        <div class="mt-6 space-y-4">
+          <div>
+            <label for="qs-input" class="block text-sm font-medium text-slate-300 mb-1.5">Lista de números separados por comas</label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" id="qs-input" value="33, 10, 55, 71, 29, 3, 18, 42"
+                class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="flex gap-2">
+                <button onclick="ejecutarQuickSort()"
+                  class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 px-5 rounded-xl transition shadow-lg shadow-indigo-600/20">
+                  Ordenar
+                </button>
+                <button onclick="generarListaAleatoria()"
+                  class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-3 px-4 rounded-xl border border-slate-700 transition">
+                  Aleatoria
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="qs-resultado" class="mt-4 space-y-4">
+            <!-- Dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+    Suite de ejercicios interactivos · Todos los algoritmos se ejecutan localmente en tu navegador.
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LOS 5 EJERCICIOS EN JAVASCRIPT                              -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // NAVEGACIÓN DE PESTAÑAS
+    // -----------------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-600/25');
+        btn.classList.add('bg-slate-800/70', 'text-slate-300');
+      });
+
+      document.getElementById(`panel-${tabId}`).classList.add('active');
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      activeBtn.classList.remove('bg-slate-800/70', 'text-slate-300');
+      activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-600/25');
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. CALCULADORA DE DAÑO POKÉMON
+    // -----------------------------------------------------------------------
+    const TABLA_EFECTIVIDAD = {
+      "Agua":      { "Fuego": 2.0, "Agua": 0.5, "Planta": 0.5 },
+      "Fuego":     { "Planta": 2.0, "Fuego": 0.5, "Agua": 0.5 },
+      "Planta":    { "Agua": 2.0, "Planta": 0.5, "Fuego": 0.5 },
+      "Eléctrico": { "Agua": 2.0, "Eléctrico": 0.5, "Planta": 0.5 }
+    };
+
+    function ejecutarPokemon() {
+      const atacante = document.getElementById('poke-atacante').value;
+      const defensor = document.getElementById('poke-defensor').value;
+      const ataque = Number(document.getElementById('poke-ataque').value);
+      const defensa = Number(document.getElementById('poke-defensa').value);
+      const contenedor = document.getElementById('poke-resultado');
+
+      // Validación estricta de rangos (1 a 100)
+      if (!Number.isFinite(ataque) || !Number.isFinite(defensa) || ataque < 1 || ataque > 100 || defensa < 1 || defensa > 100) {
+        contenedor.innerHTML = `
+          <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
+            Error: El ataque y la defensa deben ser valores numéricos entre <strong>1</strong> y <strong>100</strong>.
+          </div>`;
+        return;
+      }
+
+      const efectividad = TABLA_EFECTIVIDAD[atacante]?.[defensor] ?? 1.0;
+      const dano = 50 * (ataque / defensa) * efectividad;
+      const danoRedondeado = Math.round(dano * 100) / 100;
+
+      let badgeHtml = '';
+      if (efectividad === 2.0) {
+        badgeHtml = `<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">¡Es súper efectivo! (x2)</span>`;
+      } else if (efectividad === 0.5) {
+        badgeHtml = `<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">No es muy efectivo... (x0.5)</span>`;
+      } else {
+        badgeHtml = `<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-700/70 text-slate-300 border border-slate-600">Daño neutral (x1)</span>`;
+      }
+
+      contenedor.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-baseline gap-3">
+            <span class="text-4xl font-extrabold font-mono text-white">${danoRedondeado}</span>
+            <span class="text-sm text-slate-400">pts de daño</span>
+          </div>
+          <div>${badgeHtml}</div>
+          <p class="text-xs font-mono text-slate-400 pt-1">
+            50 × (${ataque} / ${defensa}) × ${efectividad} = ${danoRedondeado}
+          </p>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. BATALLA DE LA TIERRA MEDIA
+    // -----------------------------------------------------------------------
+    const RAZAS_BIEN = [
+      { id: 'pelosos', nombre: 'Pelosos', valor: 1, default: 3 },
+      { id: 'surenos_buenos', nombre: 'Sureños buenos', valor: 2, default: 0 },
+      { id: 'enanos', nombre: 'Enanos', valor: 3, default: 2 },
+      { id: 'numenoreanos', nombre: 'Númenóreanos', valor: 4, default: 0 },
+      { id: 'elfos', nombre: 'Elfos', valor: 5, default: 1 }
+    ];
+
+    const RAZAS_MAL = [
+      { id: 'surenos_malos', nombre: 'Sureños malos', valor: 2, default: 0 },
+      { id: 'orcos', nombre: 'Orcos', valor: 2, default: 3 },
+      { id: 'goblins', nombre: 'Goblins', valor: 2, default: 1 },
+      { id: 'huargos', nombre: 'Huargos', valor: 3, default: 1 },
+      { id: 'trolls', nombre: 'Trolls', valor: 5, default: 0 }
+    ];
+
+    function renderizarInputsBatalla() {
+      const bienContainer = document.getElementById('lotr-bien-inputs');
+      const malContainer = document.getElementById('lotr-mal-inputs');
+
+      bienContainer.innerHTML = RAZAS_BIEN.map(r => `
+        <div class="flex items-center justify-between gap-3 bg-slate-900/70 px-3.5 py-2 rounded-xl border border-slate-800">
+          <label for="bien-${r.id}" class="text-sm text-slate-200">
+            ${r.nombre} <span class="text-xs font-mono text-emerald-400">(val: ${r.valor})</span>
+          </label>
+          <input type="number" id="bien-${r.id}" min="0" value="${r.default}"
+            class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      `).join('');
+
+      malContainer.innerHTML = RAZAS_MAL.map(r => `
+        <div class="flex items-center justify-between gap-3 bg-slate-900/70 px-3.5 py-2 rounded-xl border border-slate-800">
+          <label for="mal-${r.id}" class="text-sm text-slate-200">
+            ${r.nombre} <span class="text-xs font-mono text-rose-400">(val: ${r.valor})</span>
+          </label>
+          <input type="number" id="mal-${r.id}" min="0" value="${r.default}"
+            class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+      `).join('');
+    }
+
+    function limpiarBatalla() {
+      RAZAS_BIEN.forEach(r => document.getElementById(`bien-${r.id}`).value = 0);
+      RAZAS_MAL.forEach(r => document.getElementById(`mal-${r.id}`).value = 0);
+      ejecutarBatalla();
+    }
+
+    function presetBatalla(pelosos, orcos) {
+      RAZAS_BIEN.forEach(r => document.getElementById(`bien-${r.id}`).value = (r.id === 'pelosos' ? pelosos : 0));
+      RAZAS_MAL.forEach(r => document.getElementById(`mal-${r.id}`).value = (r.id === 'orcos' ? orcos : 0));
+      ejecutarBatalla();
+    }
+
+    function ejecutarBatalla() {
+      const contenedor = document.getElementById('lotr-resultado');
+      let puntosBien = 0, integrantesBien = 0;
+      let puntosMal = 0, integrantesMal = 0;
+
+      for (const r of RAZAS_BIEN) {
+        const cant = Number(document.getElementById(`bien-${r.id}`).value);
+        if (!Number.isInteger(cant) || cant < 0) {
+          contenedor.innerHTML = `<p class="text-rose-400 text-sm">Error: La cantidad de <strong>${r.nombre}</strong> debe ser un entero mayor o igual a 0.</p>`;
+          return;
+        }
+        puntosBien += cant * r.valor;
+        integrantesBien += cant;
+      }
+
+      for (const r of RAZAS_MAL) {
+        const cant = Number(document.getElementById(`mal-${r.id}`).value);
+        if (!Number.isInteger(cant) || cant < 0) {
+          contenedor.innerHTML = `<p class="text-rose-400 text-sm">Error: La cantidad de <strong>${r.nombre}</strong> debe ser un entero mayor o igual a 0.</p>`;
+          return;
+        }
+        puntosMal += cant * r.valor;
+        integrantesMal += cant;
+      }
+
+      let titulo = '';
+      let colorClase = '';
+      if (puntosBien > puntosMal) {
+        titulo = '¡Gana el BIEN!';
+        colorClase = 'text-emerald-400';
+      } else if (puntosMal > puntosBien) {
+        titulo = '¡Gana el MAL!';
+        colorClase = 'text-rose-400';
+      } else {
+        titulo = '¡EMPATE en el campo de batalla!';
+        colorClase = 'text-amber-400';
+      }
+
+      contenedor.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Desenlace</span>
+            <h4 class="text-2xl font-extrabold ${colorClase} mt-0.5">${titulo}</h4>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-emerald-950/40 border border-emerald-800/40 px-4 py-2.5 rounded-xl">
+              <div class="text-xs text-emerald-300">Bien (${integrantesBien} uds.)</div>
+              <div class="text-xl font-extrabold font-mono text-white">${puntosBien} pts</div>
+            </div>
+            <div class="bg-rose-950/40 border border-rose-800/40 px-4 py-2.5 rounded-xl">
+              <div class="text-xs text-rose-300">Mal (${integrantesMal} uds.)</div>
+              <div class="text-xl font-extrabold font-mono text-white">${puntosMal} pts</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. TIEMPO ENTRE JUEGOS DE THE LEGEND OF ZELDA
+    // -----------------------------------------------------------------------
+    const JUEGOS_ZELDA = [
+      { titulo: "The Legend of Zelda (NES)", fecha: "1986-02-21" },
+      { titulo: "A Link to the Past (SNES)", fecha: "1991-11-21" },
+      { titulo: "Ocarina of Time (N64)", fecha: "1998-11-21" },
+      { titulo: "Majora's Mask (N64)", fecha: "2000-04-27" },
+      { titulo: "Twilight Princess (GC / Wii)", fecha: "2006-11-19" },
+      { titulo: "Breath of the Wild (Switch / Wii U)", fecha: "2017-03-03" },
+      { titulo: "Tears of the Kingdom (Switch)", fecha: "2023-05-12" }
+    ];
+
+    function inicializarZelda() {
+      const sel1 = document.getElementById('zelda-juego-1');
+      const sel2 = document.getElementById('zelda-juego-2');
+
+      const opciones = JUEGOS_ZELDA.map((j, idx) =>
+        `<option value="${idx}">${j.titulo} — (${j.fecha})</option>`
+      ).join('');
+
+      sel1.innerHTML = opciones;
+      sel2.innerHTML = opciones;
+      sel1.value = "5"; // Breath of the Wild
+      sel2.value = "6"; // Tears of the Kingdom
+    }
+
+    function parsearFechaUTC(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function ejecutarZelda() {
+      const j1 = JUEGOS_ZELDA[Number(document.getElementById('zelda-juego-1').value)];
+      const j2 = JUEGOS_ZELDA[Number(document.getElementById('zelda-juego-2').value)];
+      const contenedor = document.getElementById('zelda-resultado');
+
+      const d1 = parsearFechaUTC(j1.fecha);
+      const d2 = parsearFechaUTC(j2.fecha);
+
+      // Ordenar cronológicamente para que el cálculo sea siempre positivo
+      const [inicio, fin] = d1 <= d2 ? [d1, d2] : [d2, d1];
+
+      let anos = fin.getUTCFullYear() - inicio.getUTCFullYear();
+      if (
+        fin.getUTCMonth() < inicio.getUTCMonth() ||
+        (fin.getUTCMonth() === inicio.getUTCMonth() && fin.getUTCDate() < inicio.getUTCDate())
+      ) {
+        anos -= 1;
+      }
+
+      const ultimoAniversario = new Date(Date.UTC(
+        inicio.getUTCFullYear() + anos,
+        inicio.getUTCMonth(),
+        inicio.getUTCDate()
+      ));
+
+      const MS_POR_DIA = 1000 * 60 * 60 * 24;
+      const diasRestantes = Math.round((fin - ultimoAniversario) / MS_POR_DIA);
+      const totalDias = Math.round((fin - inicio) / MS_POR_DIA);
+
+      contenedor.innerHTML = `
+        <div class="space-y-3">
+          <p class="text-sm text-slate-300">
+            Entre <strong class="text-white">${j1.titulo}</strong> y <strong class="text-white">${j2.titulo}</strong> han pasado:
+          </p>
+          <div class="flex flex-wrap items-baseline gap-4">
+            <div class="bg-indigo-500/10 border border-indigo-500/30 px-4 py-2.5 rounded-xl">
+              <span class="text-3xl font-extrabold font-mono text-indigo-300">${anos}</span>
+              <span class="text-sm text-slate-300 ml-1">${anos === 1 ? 'año' : 'años'}</span>
+            </div>
+            <div class="bg-indigo-500/10 border border-indigo-500/30 px-4 py-2.5 rounded-xl">
+              <span class="text-3xl font-extrabold font-mono text-indigo-300">${diasRestantes}</span>
+              <span class="text-sm text-slate-300 ml-1">${diasRestantes === 1 ? 'día' : 'días'}</span>
+            </div>
+            <div class="text-sm text-slate-400 font-mono">
+              (${totalDias.toLocaleString('es-ES')} días naturales en total)
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CONVERSOR BINARIO A DECIMAL (MANUAL)
+    // -----------------------------------------------------------------------
+    function setBinario(valor) {
+      document.getElementById('binario-input').value = valor;
+      ejecutarBinario();
+    }
+
+    function ejecutarBinario() {
+      const raw = document.getElementById('binario-input').value.trim();
+      const contenedor = document.getElementById('binario-resultado');
+
+      // Validación: no vacío y solo caracteres '0' o '1'
+      if (!raw || !/^[01]+$/.test(raw)) {
+        contenedor.innerHTML = `
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
+            Entrada inválida: introduce una cadena no vacía compuesta únicamente por <strong>0</strong> y <strong>1</strong>.
+          </div>`;
+        return;
+      }
+
+      // Conversión manual sin parseInt(raw, 2)
+      let decimal = 0n; // Usamos BigInt para soportar binarios muy largos sin perder precisión
+      let potencia = 0n;
+      const terminosActivos = [];
+
+      for (let i = raw.length - 1; i >= 0; i--) {
+        const bit = raw[i];
+        if (bit === '1') {
+          const valorPosicion = 2n ** potencia;
+          decimal += valorPosicion;
+          terminosActivos.unshift(`2^${potencia} (${valorPosicion.toString()})`);
+        }
+        potencia += 1n;
+      }
+
+      const desgloseTexto = terminosActivos.length > 0
+        ? terminosActivos.join(' + ')
+        : '0 (ningún bit encendido)';
+
+      contenedor.innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Valor Decimal</span>
+            <div class="text-4xl font-extrabold font-mono text-emerald-400 mt-1 break-all">
+              ${decimal.toString()}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-800/80">
+            <span class="text-xs text-slate-400 block mb-1">Desglose de potencias activas:</span>
+            <p class="text-xs font-mono text-indigo-300 bg-slate-900 p-3 rounded-xl border border-slate-800 break-words">
+              ${desgloseTexto}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. ALGORITMO QUICK SORT (PARTICIÓN DE LOMUTO CON TRAZA VISUAL)
+    // -----------------------------------------------------------------------
+    function generarListaAleatoria() {
+      const longitud = 8;
+      const aleatorios = Array.from({ length: longitud }, () => Math.floor(Math.random() * 99) + 1);
+      document.getElementById('qs-input').value = aleatorios.join(', ');
+      ejecutarQuickSort();
+    }
+
+    function ejecutarQuickSort() {
+      const raw = document.getElementById('qs-input').value;
+      const contenedor = document.getElementById('qs-resultado');
+
+      const partes = raw.split(',').map(s => s.trim()).filter(s => s !== '');
+      if (partes.length === 0) {
+        contenedor.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">Introduce al menos un número separado por comas.</div>`;
+        return;
+      }
+
+      const numeros = partes.map(Number);
+      if (numeros.some(n => !Number.isFinite(n))) {
+        contenedor.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">Error: Todos los elementos deben ser números válidos separados por comas.</div>`;
+        return;
+      }
+
+      const original = [...numeros];
+      const arr = [...numeros];
+      const pasos = [];
+
+      // Implementación real de Quick Sort In-Place (Esquema de Lomuto)
+      function particionar(lista, inicio, fin) {
+        const pivote = lista[fin];
+        let i = inicio - 1;
+
+        for (let j = inicio; j < fin; j++) {
+          if (lista[j] <= pivote) {
+            i++;
+            [lista[i], lista[j]] = [lista[j], lista[i]];
+          }
+        }
+
+        const indiceFinalPivote = i + 1;
+        [lista[indiceFinalPivote], lista[fin]] = [lista[fin], lista[indiceFinalPivote]];
+
+        pasos.push({
+          pivote,
+          indicePivote: indiceFinalPivote,
+          rango: `[${inicio}..${fin}]`,
+          estado: [...lista]
+        });
+
+        return indiceFinalPivote;
+      }
+
+      function quickSortInPlace(lista, inicio, fin) {
+        if (inicio < fin) {
+          const indicePivote = particionar(lista, inicio, fin);
+          quickSortInPlace(lista, inicio, indicePivote - 1);
+          quickSortInPlace(lista, indicePivote + 1, fin);
+        }
+      }
+
+      quickSortInPlace(arr, 0, arr.length - 1);
+
+      const pasosHtml = pasos.length > 0
+        ? pasos.map((p, idx) => {
+            const badges = p.estado.map((num, pos) => {
+              if (pos === p.indicePivote) {
+                return `<span class="px-2 py-0.5 rounded bg-indigo-500/30 border border-indigo-400 text-indigo-200 font-bold" title="Pivote colocado">${num}</span>`;
+              }
+              return `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${num}</span>`;
+            }).join(' ');
+
+            return `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-xs font-mono">
+                <div class="text-slate-400">
+                  <span class="text-slate-200 font-semibold">Paso ${idx + 1}:</span> sublista ${p.rango} · pivote <span class="text-indigo-400 font-bold">${p.pivote}</span>
+                </div>
+                <div class="flex flex-wrap gap-1">${badges}</div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-slate-400 font-mono">La lista tiene 1 elemento, no requiere particiones.</p>`;
+
+      contenedor.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Arreglo Original</span>
+            <p class="font-mono text-sm text-slate-200 mt-1.5 break-words">[ ${original.join(', ')} ]</p>
+          </div>
+          <div class="bg-slate-950/70 border border-emerald-800/40 rounded-2xl p-4">
+            <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Arreglo Ordenado</span>
+            <p class="font-mono text-sm text-emerald-300 font-bold mt-1.5 break-words">[ ${arr.join(', ')} ]</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Traza de Particiones (Pivotes resaltados)</span>
+            <span class="text-xs font-mono text-slate-500">${pasos.length} particiones</span>
+          </div>
+          <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+            ${pasosHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      ejecutarPokemon();
+      renderizarInputsBatalla();
+      ejecutarBatalla();
+      inicializarZelda();
+      ejecutarZelda();
+      ejecutarBinario();
+      ejecutarQuickSort();
+    });
+  </script>
+</body>
+</html>
